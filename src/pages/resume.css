@@ -1,0 +1,139 @@
+@page {
+  size: letter portrait;
+  margin: 0.55in;
+}
+
+.resume-page-bg {
+  min-height: 100svh;
+  background: #f3f4f6;
+  padding: 1.5rem 1rem 3rem;
+}
+
+.resume-toolbar {
+  margin: 0 auto 1rem;
+  max-width: 8.5in;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+}
+
+.resume-sheet {
+  margin: 0 auto;
+  max-width: 8.5in;
+  background: #ffffff;
+  color: #111827;
+  padding: 0.55in;
+  box-shadow: 0 2px 12px rgba(0, 0, 0, 0.08);
+  font-family: 'Inter', system-ui, -apple-system, sans-serif;
+  font-size: 10.25pt;
+  line-height: 1.38;
+}
+
+.resume-header h1 {
+  font-size: 18pt;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  line-height: 1.15;
+  margin: 0;
+}
+
+.resume-headline {
+  font-size: 10.5pt;
+  font-weight: 500;
+  color: #374151;
+  margin: 0.15rem 0 0.25rem;
+}
+
+.resume-contact {
+  font-size: 9.75pt;
+  color: #1f2937;
+  margin: 0;
+}
+
+.resume-contact a {
+  color: inherit;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
+.resume-summary {
+  margin: 0.45rem 0 0;
+  color: #1f2937;
+}
+
+.resume-section {
+  margin-top: 0.75rem;
+}
+
+.resume-section h2 {
+  font-size: 11pt;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  border-bottom: 1px solid #111827;
+  padding-bottom: 0.12rem;
+  margin: 0 0 0.4rem;
+}
+
+.resume-entry {
+  margin-bottom: 0.5rem;
+  break-inside: avoid;
+}
+
+.resume-entry:last-child {
+  margin-bottom: 0;
+}
+
+.resume-entry-title {
+  font-weight: 600;
+  margin: 0;
+}
+
+.resume-entry-meta {
+  color: #374151;
+  font-size: 9.75pt;
+  margin: 0.05rem 0 0.2rem;
+}
+
+.resume-list {
+  margin: 0.2rem 0 0;
+  padding-left: 1.15rem;
+  list-style-type: disc;
+}
+
+.resume-list li {
+  margin-bottom: 0.15rem;
+}
+
+.resume-skill-row {
+  margin: 0 0 0.2rem;
+}
+
+.resume-skill-row:last-child {
+  margin-bottom: 0;
+}
+
+.resume-edu-row {
+  margin: 0 0 0.2rem;
+}
+
+@media print {
+  .resume-page-bg {
+    background: #ffffff;
+    padding: 0;
+    min-height: auto;
+  }
+
+  .resume-toolbar {
+    display: none !important;
+  }
+
+  .resume-sheet {
+    max-width: none;
+    padding: 0;
+    margin: 0;
+    box-shadow: none;
+  }
+}

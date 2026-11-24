@@ -1,0 +1,228 @@
+.studio,
+.studio-login {
+  background: #f5f6f5;
+  color: #1d2925;
+  min-height: 100svh;
+}
+
+.studio {
+  display: grid;
+  grid-template-columns: 15.5rem minmax(0, 1fr);
+}
+
+.studio-rail {
+  position: sticky;
+  top: 0;
+  height: 100svh;
+  background: #152d28;
+  color: #eff7ee;
+  display: flex;
+  flex-direction: column;
+  padding: 1.5rem;
+  gap: 2rem;
+}
+
+.studio-brand {
+  display: flex;
+  gap: 0.65rem;
+  align-items: center;
+  font-weight: 650;
+}
+
+.studio-brand b {
+  background: #c4ed9f;
+  color: #173126;
+  border-radius: 0.45rem;
+  padding: 0.35rem 0.55rem;
+}
+
+.studio-kicker {
+  font: 600 0.7rem/1.5 ui-monospace, monospace;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: #50645d;
+}
+
+.studio-rail .studio-kicker,
+.studio-session small {
+  color: #c4d4cd;
+}
+
+.studio-rail nav,
+.studio-session,
+.studio-fields {
+  display: grid;
+  gap: 0.45rem;
+}
+
+.studio-nav-btn,
+.studio-rail nav a {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
+  text-align: left;
+  border-radius: 0.45rem;
+  padding: 0.6rem 0.8rem;
+  font-size: 0.9rem;
+  color: #eff7ee;
+  transition: background-color 120ms ease;
+}
+
+.studio-nav-btn:hover,
+.studio-nav-btn[aria-current='page'],
+.studio-rail nav a:hover {
+  background: #304d42;
+}
+
+.studio-session {
+  margin-top: auto;
+  justify-items: start;
+  gap: 0.65rem;
+}
+
+.studio-body {
+  width: min(100%, 66rem);
+  margin-inline: auto;
+  padding: clamp(1.2rem, 4vw, 3.5rem);
+}
+
+.studio-body h1,
+.studio-login h1 {
+  font-size: clamp(1.85rem, 3.5vw, 2.75rem);
+  font-weight: 650;
+  letter-spacing: -0.045em;
+}
+
+.studio-intro,
+.studio-card p,
+.studio-danger p {
+  color: #53635b;
+}
+
+.studio-intro {
+  margin-bottom: 1.75rem;
+}
+
+.studio-fields {
+  min-width: 0;
+  gap: 1rem;
+}
+
+.studio-card,
+.studio-login-card {
+  background: #ffffff;
+  border: 1px solid #d9e1dc;
+  border-radius: 0.9rem;
+  padding: clamp(1rem, 3vw, 1.65rem);
+}
+
+.studio-card h2 {
+  font-size: 1.15rem;
+  font-weight: 650;
+}
+
+.studio-card p {
+  font-size: 0.9rem;
+  margin-bottom: 1rem;
+}
+
+.studio-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1rem;
+}
+
+.studio-card label,
+.studio-login label {
+  display: block;
+  font-size: 0.86rem;
+  font-weight: 550;
+}
+
+.studio-save {
+  position: sticky;
+  bottom: 0.5rem;
+  padding: 0.8rem 1rem;
+  background: #ffffff;
+  border: 1px solid #c8d5cc;
+  border-radius: 0.75rem;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  box-shadow: 0 4px 16px #1d332510;
+}
+
+.studio-save span,
+.studio-danger {
+  font-size: 0.85rem;
+}
+
+.studio-danger {
+  margin-top: 2rem;
+  color: #873d34;
+}
+
+.studio-danger summary {
+  cursor: pointer;
+}
+
+.studio-danger p {
+  margin-block: 0.6rem;
+}
+
+.studio-login {
+  display: grid;
+  place-items: center;
+  padding: 1rem;
+}
+
+.studio-login-card {
+  width: min(100%, 29rem);
+  overflow-wrap: anywhere;
+}
+
+@media (max-width: 760px) {
+  .studio {
+    display: block;
+  }
+
+  .studio-rail {
+    position: static;
+    height: auto;
+    padding: 1rem;
+    display: flex;
+    flex-flow: row wrap;
+    align-items: center;
+    gap: 0.75rem;
+    justify-content: space-between;
+  }
+
+  .studio-rail nav {
+    order: 3;
+    width: 100%;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.35rem;
+  }
+
+  .studio-nav-btn,
+  .studio-rail nav a {
+    width: auto;
+    padding: 0.45rem 0.7rem;
+  }
+
+  .studio-rail nav span,
+  .studio-session small {
+    display: none;
+  }
+
+  .studio-session {
+    margin: 0;
+  }
+
+  .studio-grid {
+    grid-template-columns: 1fr;
+  }
+}

@@ -1,0 +1,252 @@
+rules_version = '2';
+
+// ===============================================================
+// Assumed Data Model
+// ===============================================================
+//
+// Collection: site_config | Document ID: "profile"
+//   - fullName: string (required, 1..160)
+//   - headline: string (required, 1..160)
+//   - summary: string (required, 0..500)
+//   - aboutParagraphs: list<string> (required, max 3 items)
+//   - location: string (required, 0..120)
+//   - email: string (required, 0..180)
+//   - phone: string (required, 0..40)
+//   - resumeFileName: string (required, 0..160)
+//   - links: map { github, linkedin, portfolio, leetcode? }
+//
+// Collection: experience | Document ID: {expId}
+//   - role, company, location, startDate, endDate: string
+//   - order: number
+//   - bullets: list<map> (max 20 items)
+//
+// Collection: projects | Document ID: {projectId}
+//   - title, oneLiner, myContribution: string
+//   - highlights, techStack, roleTags: list<string>
+//   - repoUrl?, liveUrl?: http/https url string
+//   - demoCredentials?: string
+//   - showOnPortfolio, showOnResume: bool
+//   - order: number
+//
+// Collection: skills | Document ID: {skillCatId}
+//   - category: string (required, 1..80)
+//   - items: list<string> (required, 1..40)
+//   - rolePriority?: list<string> (max 10)
+//   - order: number
+//
+// Collection: education | Document ID: {eduId}
+//   - degree, institution, period: string
+//   - order: number
+//
+// Collection: messages | Document ID: auto-generated
+//   - name: string (required, 1..120)
+//   - email: valid email string (required, 3..180)
+//   - message: string (required, 1..2000)
+//   - createdAt: timestamp (immutable, must equal request.time on create)
+//   - read: bool (must be false on create; only mutable field for admin)
+//
+// ===============================================================
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // ===============================================================
+    // Helper Functions
+    // ===============================================================
+
+    // Uses VITE_ADMIN_UID from .env.example as placeholder; replace with your real Admin UID from .env before deploying.
+    function isAdmin() {
+      return request.auth != null &&
+        request.auth.token.email_verified == true &&
+        request.auth.token.firebase.sign_in_second_factor == 'totp' &&
+        request.auth.uid == 'asfcadvsdvd';
+    }
+
+    function isNonEmptyString(val, maxLen) {
+      return val is string && val.size() > 0 && val.size() <= maxLen;
+    }
+
+    function isStringWithin(val, maxLen) {
+      return val is string && val.size() <= maxLen;
+    }
+
+    function isOptionalString(data, field, maxLen) {
+      return !(field in data) || isStringWithin(data[field], maxLen);
+    }
+
+    function isValidUrl(url) {
+      return url is string &&
+        url.size() <= 500 &&
+        (url.matches('^https://.*') || url.matches('^http://.*'));
+    }
+
+    function isOptionalUrl(data, field) {
+      return !(field in data) || isValidUrl(data[field]);
+    }
+
+    function isValidEmail(email) {
+      return email is string &&
+        email.size() >= 3 &&
+        email.size() <= 180 &&
+        email.matches('^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\\.[a-zA-Z]{2,}$');
+    }
+
+    function isValidList(val, maxItems) {
+      return val is list && val.size() <= maxItems;
+    }
+
+    // ===============================================================
+    // Domain Validators
+    // ===============================================================
+
+    function isValidProfile(data) {
+      return data.keys().hasOnly([
+          'fullName', 'headline', 'summary', 'aboutParagraphs',
+          'location', 'email', 'phone', 'resumeFileName', 'links'
+        ]) &&
+        data.keys().hasAll([
+          'fullName', 'headline', 'summary', 'aboutParagraphs',
+          'location', 'email', 'phone', 'resumeFileName', 'links'
+        ]) &&
+        isNonEmptyString(data.fullName, 160) &&
+        isNonEmptyString(data.headline, 160) &&
+        isStringWithin(data.summary, 500) &&
+        isValidList(data.aboutParagraphs, 3) &&
+        isStringWithin(data.location, 120) &&
+        isStringWithin(data.email, 180) &&
+        isStringWithin(data.phone, 40) &&
+        isStringWithin(data.resumeFileName, 160) &&
+        data.links is map &&
+        data.links.keys().hasOnly(['github', 'linkedin', 'portfolio', 'leetcode']) &&
+        isStringWithin(data.links.github, 300) &&
+        isStringWithin(data.links.linkedin, 300) &&
+        isStringWithin(data.links.portfolio, 300) &&
+        (!('leetcode' in data.links) || isStringWithin(data.links.leetcode, 300));
+    }
+
+    function isValidExperience(data) {
+      return data.keys().hasOnly([
+          'role', 'company', 'location', 'startDate', 'endDate', 'order', 'bullets'
+        ]) &&
+        data.keys().hasAll([
+          'role', 'company', 'location', 'startDate', 'endDate', 'order', 'bullets'
+        ]) &&
+        isNonEmptyString(data.role, 160) &&
+        isNonEmptyString(data.company, 160) &&
+        isStringWithin(data.location, 120) &&
+        isStringWithin(data.startDate, 40) &&
+        isStringWithin(data.endDate, 40) &&
+        data.order is number &&
+        isValidList(data.bullets, 20);
+    }
+
+    function isValidProject(data) {
+      return data.keys().hasOnly([
+          'title', 'oneLiner', 'myContribution', 'highlights', 'techStack',
+          'roleTags', 'showOnPortfolio', 'showOnResume', 'order',
+          'repoUrl', 'liveUrl', 'demoCredentials'
+        ]) &&
+        data.keys().hasAll([
+          'title', 'oneLiner', 'myContribution', 'highlights', 'techStack',
+          'roleTags', 'showOnPortfolio', 'showOnResume', 'order'
+        ]) &&
+        isNonEmptyString(data.title, 160) &&
+        isNonEmptyString(data.oneLiner, 400) &&
+        isStringWithin(data.myContribution, 1000) &&
+        isValidList(data.highlights, 10) &&
+        isValidList(data.techStack, 25) &&
+        isValidList(data.roleTags, 10) &&
+        data.showOnPortfolio is bool &&
+        data.showOnResume is bool &&
+        data.order is number &&
+        isOptionalUrl(data, 'repoUrl') &&
+        isOptionalUrl(data, 'liveUrl') &&
+        isOptionalString(data, 'demoCredentials', 200);
+    }
+
+    function isValidSkillCategory(data) {
+      return data.keys().hasOnly(['category', 'items', 'order', 'rolePriority']) &&
+        data.keys().hasAll(['category', 'items', 'order']) &&
+        isNonEmptyString(data.category, 80) &&
+        data.items is list && data.items.size() > 0 && data.items.size() <= 40 &&
+        data.order is number &&
+        (!('rolePriority' in data) || isValidList(data.rolePriority, 10));
+    }
+
+    function isValidEducation(data) {
+      return data.keys().hasOnly(['degree', 'institution', 'period', 'order']) &&
+        data.keys().hasAll(['degree', 'institution', 'period', 'order']) &&
+        isNonEmptyString(data.degree, 200) &&
+        isNonEmptyString(data.institution, 200) &&
+        isStringWithin(data.period, 80) &&
+        data.order is number;
+    }
+
+    function isValidMessageCreate(data) {
+      return data.keys().hasOnly(['name', 'email', 'message', 'createdAt', 'read']) &&
+        data.keys().hasAll(['name', 'email', 'message', 'createdAt', 'read']) &&
+        isNonEmptyString(data.name, 120) &&
+        isValidEmail(data.email) &&
+        isNonEmptyString(data.message, 2000) &&
+        data.createdAt == request.time &&
+        data.read == false;
+    }
+
+    function isValidMessageUpdate(data) {
+      return data.diff(resource.data).affectedKeys().hasOnly(['read']) &&
+        data.read is bool;
+    }
+
+    // ===============================================================
+    // Collection Rules
+    // ===============================================================
+
+    match /site_config/profile {
+      allow read: if true;
+      allow create, update: if isAdmin() && isValidProfile(request.resource.data);
+      allow delete: if isAdmin();
+    }
+
+    // Legacy read-only fallback for skills stored in site_config/skills.
+    match /site_config/skills {
+      allow read: if true;
+      allow write: if false;
+    }
+
+    match /experience/{expId} {
+      allow read: if true;
+      allow create, update: if isAdmin() && isValidExperience(request.resource.data);
+      allow delete: if isAdmin();
+    }
+
+    match /projects/{projectId} {
+      allow read: if resource.data.showOnPortfolio == true ||
+        resource.data.showOnResume == true ||
+        isAdmin();
+      allow create, update: if isAdmin() && isValidProject(request.resource.data);
+      allow delete: if isAdmin();
+    }
+
+    match /skills/{skillCatId} {
+      allow read: if true;
+      allow create, update: if isAdmin() && isValidSkillCategory(request.resource.data);
+      allow delete: if isAdmin();
+    }
+
+    match /education/{eduId} {
+      allow read: if true;
+      allow create, update: if isAdmin() && isValidEducation(request.resource.data);
+      allow delete: if isAdmin();
+    }
+
+    match /messages/{msgId} {
+      allow read, delete: if isAdmin();
+      allow create: if isValidMessageCreate(request.resource.data);
+      allow update: if isAdmin() && isValidMessageUpdate(request.resource.data);
+    }
+
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}
