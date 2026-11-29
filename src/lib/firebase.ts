@@ -1,5 +1,5 @@
 import { getApp, getApps, initializeApp, type FirebaseApp } from 'firebase/app'
-import { getFirestore, type Firestore } from 'firebase/firestore'
+import { getFirestore, type Firestore } from 'firebase/firestore/lite'
 
 interface FirebaseWebConfig {
   apiKey: string

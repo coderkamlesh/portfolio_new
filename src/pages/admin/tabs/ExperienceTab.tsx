@@ -1,14 +1,30 @@
 import { useState, type FormEvent } from 'react'
 import { Button, Input, SwitchField, Textarea } from '@/components/admin/ui/controls'
 import { useAdminCollection } from '@/hooks/useAdminCollection'
+import { splitCsv } from '@/lib/parsers'
 import {
   deleteExperience,
   fetchExperience,
   saveExperience,
 } from '@/services/portfolioService'
-import type { ExperienceBullet, ExperienceDoc } from '@/types/portfolio'
+import type { ExperienceDoc } from '@/types/portfolio'
 
-type ExperienceDraft = Omit<ExperienceDoc, 'id'> & { id?: string }
+interface BulletDraft {
+  text: string
+  roleTagsInput: string
+  showOnResume: boolean
+}
+
+interface ExperienceDraft {
+  id?: string
+  role: string
+  company: string
+  location: string
+  startDate: string
+  endDate: string
+  order: number
+  bullets: BulletDraft[]
+}
 
 function createDraft(order: number): ExperienceDraft {
   return {
@@ -18,7 +34,24 @@ function createDraft(order: number): ExperienceDraft {
     startDate: '',
     endDate: '',
     order,
-    bullets: [{ text: '', roleTags: [], showOnResume: true }],
+    bullets: [{ text: '', roleTagsInput: '', showOnResume: true }],
+  }
+}
+
+function toDraft(item: ExperienceDoc): ExperienceDraft {
+  return {
+    id: item.id,
+    role: item.role,
+    company: item.company,
+    location: item.location,
+    startDate: item.startDate,
+    endDate: item.endDate,
+    order: item.order,
+    bullets: item.bullets.map((bullet) => ({
+      text: bullet.text,
+      roleTagsInput: bullet.roleTags.join(', '),
+      showOnResume: bullet.showOnResume,
+    })),
   }
 }
 
@@ -31,7 +64,7 @@ export function ExperienceTab() {
   const [busy, setBusy] = useState(false)
   const [message, setMessage] = useState('')
 
-  function updateBullet(index: number, patch: Partial<ExperienceBullet>) {
+  function updateBullet(index: number, patch: Partial<BulletDraft>) {
     if (!draft) return
     const nextBullets = draft.bullets.map((b, i) => (i === index ? { ...b, ...patch } : b))
     setDraft({ ...draft, bullets: nextBullets })
@@ -41,7 +74,7 @@ export function ExperienceTab() {
     if (!draft) return
     setDraft({
       ...draft,
-      bullets: [...draft.bullets, { text: '', roleTags: [], showOnResume: true }],
+      bullets: [...draft.bullets, { text: '', roleTagsInput: '', showOnResume: true }],
     })
   }
 
@@ -64,7 +97,20 @@ export function ExperienceTab() {
     setBusy(true)
     setMessage('')
     try {
-      await saveExperience(draft)
+      await saveExperience({
+        id: draft.id,
+        role: draft.role,
+        company: draft.company,
+        location: draft.location,
+        startDate: draft.startDate,
+        endDate: draft.endDate,
+        order: draft.order,
+        bullets: draft.bullets.map((bullet) => ({
+          text: bullet.text,
+          roleTags: splitCsv(bullet.roleTagsInput, true),
+          showOnResume: bullet.showOnResume,
+        })),
+      })
       reload()
       setDraft(null)
       setMessage('Experience saved.')
@@ -179,15 +225,9 @@ export function ExperienceTab() {
                   <label className="min-w-[14rem] flex-1">
                     Role tags (comma-separated, e.g. backend, fullstack)
                     <Input
-                      value={bullet.roleTags.join(', ')}
-                      onChange={(e) =>
-                        updateBullet(idx, {
-                          roleTags: e.target.value
-                            .split(',')
-                            .map((t) => t.trim().toLowerCase())
-                            .filter(Boolean),
-                        })
-                      }
+                      value={bullet.roleTagsInput}
+                      onChange={(e) => updateBullet(idx, { roleTagsInput: e.target.value })}
+                      placeholder="backend, fullstack"
                     />
                   </label>
                   <SwitchField
@@ -232,7 +272,7 @@ export function ExperienceTab() {
               </p>
             </div>
             <div className="flex gap-2">
-              <Button type="button" variant="secondary" onClick={() => setDraft(item)}>
+              <Button type="button" variant="secondary" onClick={() => setDraft(toDraft(item))}>
                 Edit
               </Button>
               <Button

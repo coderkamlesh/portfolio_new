@@ -50,11 +50,25 @@ export function asBoolean(value: unknown, fallback = false): boolean {
   return typeof value === 'boolean' ? value : fallback
 }
 
+const CSV_OUTSIDE_PARENS = /,(?![^(]*\))/
+
 export function splitCsv(value: string, lowercase = false): string[] {
   return value
-    .split(',')
+    .split(CSV_OUTSIDE_PARENS)
     .map((item) => (lowercase ? item.trim().toLowerCase() : item.trim()))
     .filter(Boolean)
+}
+
+/**
+ * Parses skill items without splitting commas inside parentheses (e.g. "AWS (EC2, ECR, Lambda)").
+ * Accepts either a raw comma-separated string or an array (including previously split entries).
+ */
+export function parseSkillItems(value: string | readonly string[]): string[] {
+  const joined = Array.isArray(value)
+    ? value.map(asText).filter(Boolean).join(', ')
+    : asText(value)
+  if (!joined) return []
+  return splitCsv(joined)
 }
 
 export function splitLines(value: string): string[] {
@@ -151,10 +165,13 @@ export function parseProject(id: string, raw: unknown): ProjectDoc {
 export function parseSkillCategory(id: string, raw: unknown): SkillCategoryDoc {
   const data = asRecord(raw)
   const rolePriority = asStringArray(data.rolePriority).map((tag) => tag.toLowerCase())
+  const rawItems = Array.isArray(data.items)
+    ? asStringArray(data.items)
+    : asText(data.items)
   return {
     id,
     category: asText(data.category),
-    items: asStringArray(data.items),
+    items: parseSkillItems(rawItems),
     ...(rolePriority.length > 0 ? { rolePriority } : {}),
     order: asOrder(data.order),
   }
@@ -162,11 +179,13 @@ export function parseSkillCategory(id: string, raw: unknown): SkillCategoryDoc {
 
 export function parseEducation(id: string, raw: unknown): EducationDoc {
   const data = asRecord(raw)
+  const note = asText(data.note) || asText(data.notes) || asText(data.details)
   return {
     id,
     degree: asText(data.degree),
     institution: asText(data.institution),
     period: asText(data.period),
+    ...(note ? { note } : {}),
     order: asOrder(data.order),
   }
 }

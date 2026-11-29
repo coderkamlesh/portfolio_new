@@ -5,15 +5,13 @@ import {
   doc,
   getDoc,
   getDocs,
-  onSnapshot,
   orderBy,
   query,
   serverTimestamp,
   setDoc,
   updateDoc,
   where,
-  type Unsubscribe,
-} from 'firebase/firestore'
+} from 'firebase/firestore/lite'
 import { getDb } from '@/lib/firebase'
 import {
   asRecord,
@@ -122,10 +120,12 @@ function cleanSkillPayload(item: Omit<SkillCategoryDoc, 'id'>): Record<string, u
 }
 
 function cleanEducationPayload(item: Omit<EducationDoc, 'id'>): Record<string, unknown> {
+  const note = item.note?.trim()
   return {
     degree: item.degree.trim(),
     institution: item.institution.trim(),
     period: item.period.trim(),
+    ...(note ? { note } : {}),
     order: item.order,
   }
 }
@@ -143,22 +143,6 @@ async function upsertCollectionDoc(
   }
   const created = await addDoc(collection(db, collectionName), payload)
   return created.id
-}
-
-export function subscribeProfile(
-  onData: (profile: ProfileDoc | null) => void,
-  onError: (message: string) => void,
-): Unsubscribe {
-  return onSnapshot(
-    profileDocRef(),
-    (snapshot) => {
-      const data = snapshot.data()
-      onData(data ? parseProfile(data) : null)
-    },
-    (err) => {
-      onError(`Could not read site_config/profile (${err.code}).`)
-    },
-  )
 }
 
 export async function fetchProfile(): Promise<ProfileDoc | null> {

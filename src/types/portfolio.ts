@@ -68,6 +68,7 @@ export interface EducationDoc {
   degree: string
   institution: string
   period: string
+  note?: string
   order: number
 }
 

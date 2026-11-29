@@ -1,18 +1,46 @@
-import { useState, type FormEvent } from 'react'
+import { useEffect, useRef, useState, type FormEvent } from 'react'
 import { submitContactMessage } from '@/services/portfolioService'
 
 interface ContactSectionProps {
   email: string
   linkedinUrl: string
+  githubUrl?: string
 }
 
 /** Direct contact links and Firestore-backed message form using pure HTML + Tailwind. */
-export function ContactSection({ email, linkedinUrl }: ContactSectionProps) {
+export function ContactSection({ email, linkedinUrl, githubUrl }: ContactSectionProps) {
   const [submitting, setSubmitting] = useState(false)
+  const [copied, setCopied] = useState(false)
+  const copyTimerRef = useRef<number | null>(null)
   const [status, setStatus] = useState<{ kind: 'idle' | 'success' | 'error'; text: string }>({
     kind: 'idle',
     text: '',
   })
+
+  useEffect(() => {
+    return () => {
+      if (copyTimerRef.current !== null) {
+        window.clearTimeout(copyTimerRef.current)
+      }
+    }
+  }, [])
+
+  async function handleCopyEmail() {
+    if (!email) return
+    try {
+      await navigator.clipboard.writeText(email)
+      setCopied(true)
+      if (copyTimerRef.current !== null) {
+        window.clearTimeout(copyTimerRef.current)
+      }
+      copyTimerRef.current = window.setTimeout(() => {
+        setCopied(false)
+        copyTimerRef.current = null
+      }, 2000)
+    } catch {
+      // Clipboard API may be unavailable; mailto link remains directly usable.
+    }
+  }
 
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
@@ -53,36 +81,60 @@ export function ContactSection({ email, linkedinUrl }: ContactSectionProps) {
       className="mb-8 rounded-2xl bg-[#163b30] p-6 text-white sm:p-10"
     >
       <div className="grid gap-8 md:grid-cols-2">
-        <div>
+        <div className="min-w-0">
           <h2 id="contact-title" className="text-2xl font-semibold">
             Contact
           </h2>
           <p className="mt-2 max-w-md text-sm leading-relaxed text-emerald-100/90">
-            Open to mid-level backend and full-stack engineering roles. Reach out directly or send a quick note.
+            Interested in discussing an engineering role or project? Reach out directly or send a quick note.
           </p>
           <div className="mt-6 flex flex-col gap-3">
             {email && (
-              <a
-                className="text-xl text-lime-200 underline-offset-4 hover:underline sm:text-2xl"
-                href={`mailto:${email}`}
-              >
-                {email}
-              </a>
+              <div className="flex flex-wrap items-center gap-2.5">
+                <a
+                  className="min-w-0 break-all text-base font-medium text-lime-200 underline-offset-4 hover:underline sm:break-words sm:text-xl lg:text-2xl"
+                  href={`mailto:${email}`}
+                >
+                  {email}
+                </a>
+                <button
+                  type="button"
+                  onClick={() => void handleCopyEmail()}
+                  aria-label="Copy email address"
+                  className="shrink-0 rounded-md border border-emerald-600/80 bg-emerald-950/60 px-2.5 py-1 font-mono text-xs text-emerald-100 transition hover:border-lime-200/70 hover:text-lime-200"
+                >
+                  {copied ? 'Copied' : 'Copy'}
+                </button>
+              </div>
             )}
-            {linkedinUrl && (
-              <a
-                className="w-fit text-sm font-medium text-white underline underline-offset-4 hover:text-lime-200"
-                href={linkedinUrl}
-                target="_blank"
-                rel="noreferrer"
-              >
-                LinkedIn ↗
-              </a>
+            {(linkedinUrl || githubUrl) && (
+              <div className="flex flex-wrap items-center gap-x-5 gap-y-2">
+                {linkedinUrl && (
+                  <a
+                    className="w-fit text-sm font-medium text-white underline underline-offset-4 hover:text-lime-200"
+                    href={linkedinUrl}
+                    target="_blank"
+                    rel="noreferrer"
+                  >
+                    LinkedIn ↗
+                  </a>
+                )}
+                {githubUrl && (
+                  <a
+                    className="w-fit text-sm font-medium text-white underline underline-offset-4 hover:text-lime-200"
+                    href={githubUrl}
+                    target="_blank"
+                    rel="noreferrer"
+                  >
+                    GitHub ↗
+                  </a>
+                )}
+              </div>
             )}
           </div>
         </div>
 
-        <form onSubmit={handleSubmit} className="grid gap-3">
+        <form onSubmit={handleSubmit} className="grid min-w-0 gap-3">
           <div className="grid gap-3 sm:grid-cols-2">
             <label className="block text-xs font-medium uppercase tracking-wider text-emerald-100">
               Name

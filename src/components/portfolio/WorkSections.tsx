@@ -1,4 +1,4 @@
-import { webLink } from '@/lib/parsers'
+import { parseSkillItems, webLink } from '@/lib/parsers'
 import type {
   EducationDoc,
   ExperienceDoc,
@@ -72,8 +72,8 @@ export function ProjectsSection({ items }: { items: readonly ProjectDoc[] }) {
                 {project.techStack.join(' / ')}
               </p>
             )}
-            {(repoHref || liveHref || project.demoCredentials) && (
-              <div className="flex flex-wrap items-center gap-4 text-sm">
+            {repoHref || liveHref ? (
+              <div className="mt-3 flex flex-wrap items-center gap-4 text-sm">
                 {repoHref && (
                   <a
                     className={PORTFOLIO_STYLES.link}
@@ -100,6 +100,10 @@ export function ProjectsSection({ items }: { items: readonly ProjectDoc[] }) {
                   </span>
                 )}
               </div>
+            ) : (
+              <p className="mt-3 font-mono text-xs text-stone-500">
+                Production system · Private codebase
+              </p>
             )}
           </article>
         )
@@ -109,7 +113,9 @@ export function ProjectsSection({ items }: { items: readonly ProjectDoc[] }) {
 }
 
 export function SkillsSection({ items }: { items: readonly SkillCategoryDoc[] }) {
-  const visible = items.filter((item) => item.category && item.items.length > 0)
+  const visible = items
+    .map((item) => ({ ...item, parsedItems: parseSkillItems(item.items) }))
+    .filter((item) => item.category && item.parsedItems.length > 0)
   if (visible.length === 0) return null
 
   return (
@@ -118,7 +124,7 @@ export function SkillsSection({ items }: { items: readonly SkillCategoryDoc[] })
         {visible.map((skill) => (
           <div key={skill.id}>
             <h3 className={PORTFOLIO_STYLES.eyebrow}>{skill.category}</h3>
-            <p className="mt-1 text-stone-800">{skill.items.join(' · ')}</p>
+            <p className="mt-1 text-stone-800">{skill.parsedItems.join(' · ')}</p>
           </div>
         ))}
       </div>

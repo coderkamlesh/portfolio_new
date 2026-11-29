@@ -1,50 +1,12 @@
 rules_version = '2';
 
 // ===============================================================
-// Assumed Data Model
+// Firestore Security Rules Template
 // ===============================================================
-//
-// Collection: site_config | Document ID: "profile"
-//   - fullName: string (required, 1..160)
-//   - headline: string (required, 1..160)
-//   - summary: string (required, 0..500)
-//   - aboutParagraphs: list<string> (required, max 3 items)
-//   - location: string (required, 0..120)
-//   - email: string (required, 0..180)
-//   - phone: string (required, 0..40)
-//   - resumeFileName: string (required, 0..160)
-//   - links: map { github, linkedin, portfolio, leetcode? }
-//
-// Collection: experience | Document ID: {expId}
-//   - role, company, location, startDate, endDate: string
-//   - order: number
-//   - bullets: list<map> (max 20 items)
-//
-// Collection: projects | Document ID: {projectId}
-//   - title, oneLiner, myContribution: string
-//   - highlights, techStack, roleTags: list<string>
-//   - repoUrl?, liveUrl?: http/https url string
-//   - demoCredentials?: string
-//   - showOnPortfolio, showOnResume: bool
-//   - order: number
-//
-// Collection: skills | Document ID: {skillCatId}
-//   - category: string (required, 1..80)
-//   - items: list<string> (required, 1..40)
-//   - rolePriority?: list<string> (max 10)
-//   - order: number
-//
-// Collection: education | Document ID: {eduId}
-//   - degree, institution, period: string
-//   - order: number
-//
-// Collection: messages | Document ID: auto-generated
-//   - name: string (required, 1..120)
-//   - email: valid email string (required, 3..180)
-//   - message: string (required, 1..2000)
-//   - createdAt: timestamp (immutable, must equal request.time on create)
-//   - read: bool (must be false on create; only mutable field for admin)
-//
+// 1. Copy this file to `firestore.rules` (gitignored).
+// 2. Replace `REPLACE_WITH_YOUR_ADMIN_UID` with your Firebase Auth Admin UID.
+// 3. Publish in Firebase Console -> Firestore Database -> Rules,
+//    or deploy via `firebase deploy --only firestore:rules`.
 // ===============================================================
 
 service cloud.firestore {
@@ -54,12 +16,11 @@ service cloud.firestore {
     // Helper Functions
     // ===============================================================
 
-    // Uses VITE_ADMIN_UID from .env.example as placeholder; replace with your real Admin UID from .env before deploying.
     function isAdmin() {
       return request.auth != null &&
         request.auth.token.email_verified == true &&
         request.auth.token.firebase.sign_in_second_factor == 'totp' &&
-        request.auth.uid == 'asfcadvsdvd';
+        request.auth.uid == 'REPLACE_WITH_YOUR_ADMIN_UID';
     }
 
     function isNonEmptyString(val, maxLen) {
@@ -174,11 +135,12 @@ service cloud.firestore {
     }
 
     function isValidEducation(data) {
-      return data.keys().hasOnly(['degree', 'institution', 'period', 'order']) &&
+      return data.keys().hasOnly(['degree', 'institution', 'period', 'note', 'order']) &&
         data.keys().hasAll(['degree', 'institution', 'period', 'order']) &&
         isNonEmptyString(data.degree, 200) &&
         isNonEmptyString(data.institution, 200) &&
         isStringWithin(data.period, 80) &&
+        isOptionalString(data, 'note', 240) &&
         data.order is number;
     }
 

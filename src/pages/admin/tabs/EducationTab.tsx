@@ -15,6 +15,7 @@ function createDraft(order: number): EducationDraft {
     degree: '',
     institution: '',
     period: '',
+    note: '',
     order,
   }
 }
@@ -117,6 +118,15 @@ export function EducationTab() {
               />
             </label>
           </div>
+
+          <label>
+            Note (optional, 1-line detail shown on resume)
+            <Input
+              value={draft.note ?? ''}
+              onChange={(e) => setDraft({ ...draft, note: e.target.value })}
+              placeholder="Pursuing online alongside full-time software engineering role"
+            />
+          </label>
 
           <div className="flex flex-wrap gap-2">
             <Button type="submit" disabled={busy}>
