@@ -42,7 +42,7 @@ export function ProjectsSection({ items }: { items: readonly ProjectDoc[] }) {
   if (visible.length === 0) return null
 
   return (
-    <SectionFrame id="projects" title="Selected projects">
+    <SectionFrame id="projects" title="Selected Projects">
       {visible.map((project) => {
         const repoHref = project.repoUrl ? webLink(project.repoUrl) : ''
         const liveHref = project.liveUrl ? webLink(project.liveUrl) : ''

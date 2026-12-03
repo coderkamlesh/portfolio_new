@@ -78,9 +78,9 @@ export function ContactSection({ email, linkedinUrl, githubUrl }: ContactSection
     <section
       id="contact"
       aria-labelledby="contact-title"
-      className="mb-8 rounded-2xl bg-[#163b30] p-6 text-white sm:p-10"
+      className="mb-10 rounded-2xl bg-[#163b30] p-6 text-white sm:p-8 lg:p-10"
     >
-      <div className="grid gap-8 md:grid-cols-2">
+      <div className="grid grid-cols-1 gap-6 sm:gap-8 md:grid-cols-2">
         <div className="min-w-0">
           <h2 id="contact-title" className="text-2xl font-semibold">
             Contact
@@ -90,9 +90,9 @@ export function ContactSection({ email, linkedinUrl, githubUrl }: ContactSection
           </p>
           <div className="mt-6 flex flex-col gap-3">
             {email && (
-              <div className="flex flex-wrap items-center gap-2.5">
+              <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
                 <a
-                  className="min-w-0 break-all text-base font-medium text-lime-200 underline-offset-4 hover:underline sm:break-words sm:text-xl lg:text-2xl"
+                  className="min-w-0 max-w-full text-[clamp(1rem,2vw,1.25rem)] font-medium wrap-anywhere text-lime-200 underline-offset-4 hover:underline"
                   href={`mailto:${email}`}
                 >
                   {email}
@@ -135,7 +135,7 @@ export function ContactSection({ email, linkedinUrl, githubUrl }: ContactSection
         </div>
 
         <form onSubmit={handleSubmit} className="grid min-w-0 gap-3">
-          <div className="grid gap-3 sm:grid-cols-2">
+          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 md:grid-cols-1 lg:grid-cols-2">
             <label className="block text-xs font-medium uppercase tracking-wider text-emerald-100">
               Name
               <input

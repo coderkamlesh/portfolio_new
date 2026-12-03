@@ -2,6 +2,7 @@ import { lazy, Suspense } from 'react'
 import { BrowserRouter, Link, Route, Routes } from 'react-router'
 import HomePage from '@/pages/HomePage'
 import ResumePage from '@/pages/ResumePage'
+import type { PortfolioData } from '@/types/portfolio'
 
 const Admin = lazy(() => import('@/pages/admin/AdminPage'))
 
@@ -19,25 +20,31 @@ function NotFoundPage() {
   )
 }
 
-function App() {
+export function AppRoutes({ initialPortfolio }: { initialPortfolio?: PortfolioData }) {
+  return (
+    <Routes>
+      <Route path="/" element={<HomePage initialData={initialPortfolio} />} />
+      <Route path="/resume" element={<ResumePage />} />
+      {['/admin', '/admin/login'].map((path) => (
+        <Route
+          key={path}
+          path={path}
+          element={
+            <Suspense fallback={<p className="p-6 text-sm">Loading admin…</p>}>
+              <Admin />
+            </Suspense>
+          }
+        />
+      ))}
+      <Route path="*" element={<NotFoundPage />} />
+    </Routes>
+  )
+}
+
+function App({ initialPortfolio }: { initialPortfolio?: PortfolioData }) {
   return (
     <BrowserRouter>
-      <Routes>
-        <Route path="/" element={<HomePage />} />
-        <Route path="/resume" element={<ResumePage />} />
-        {['/admin', '/admin/login'].map((path) => (
-          <Route
-            key={path}
-            path={path}
-            element={
-              <Suspense fallback={<p className="p-6 text-sm">Loading admin…</p>}>
-                <Admin />
-              </Suspense>
-            }
-          />
-        ))}
-        <Route path="*" element={<NotFoundPage />} />
-      </Routes>
+      <AppRoutes initialPortfolio={initialPortfolio} />
     </BrowserRouter>
   )
 }

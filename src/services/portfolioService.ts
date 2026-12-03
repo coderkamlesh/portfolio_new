@@ -291,17 +291,24 @@ export async function deleteMessage(id: string): Promise<void> {
 
 export async function fetchPortfolioSnapshot(
   mode: 'portfolio' | 'resume',
+  { requireAll = false }: { requireAll?: boolean } = {},
 ): Promise<PortfolioData> {
-  const [profileRes, expRes, projRes, skillsRes, eduRes] = await Promise.allSettled([
+  const results = await Promise.allSettled([
     fetchProfile(),
     fetchExperience(),
     mode === 'portfolio' ? fetchPortfolioProjects() : fetchResumeProjects(),
     fetchSkills(),
     fetchEducation(),
   ])
+  const [profileRes, expRes, projRes, skillsRes, eduRes] = results
 
   if (profileRes.status === 'rejected') {
     throw profileRes.reason
+  }
+  if (requireAll) {
+    for (const result of results) {
+      if (result.status === 'rejected') throw result.reason
+    }
   }
 
   return {

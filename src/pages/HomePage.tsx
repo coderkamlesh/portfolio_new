@@ -10,6 +10,7 @@ import {
 } from '@/components/portfolio/WorkSections'
 import { usePortfolioData } from '@/hooks/usePortfolioData'
 import { webLink } from '@/lib/parsers'
+import type { PortfolioData } from '@/types/portfolio'
 
 function getInitials(fullName?: string): string {
   const parts = (fullName ?? '').trim().split(/\s+/).filter(Boolean)
@@ -18,8 +19,8 @@ function getInitials(fullName?: string): string {
   return `${parts[0][0]}${parts[parts.length - 1][0]}`.toUpperCase()
 }
 
-export default function HomePage() {
-  const { data, loading, error } = usePortfolioData('portfolio')
+export default function HomePage({ initialData }: { initialData?: PortfolioData }) {
+  const { data, loading, error } = usePortfolioData('portfolio', initialData)
   const { profile, experience, projects, skills, education } = data
 
   const initials = getInitials(profile?.fullName)
@@ -50,8 +51,8 @@ export default function HomePage() {
   return (
     <main id="top" className="min-h-svh bg-[#f8f8f2] text-[#172d25] [overflow-wrap:anywhere]">
       <div className="mx-auto max-w-6xl px-5 sm:px-10">
-        <header className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2 border-b border-stone-300 py-5">
-          <span className="flex items-center gap-3 font-semibold">
+        <header className="flex flex-col items-start gap-x-4 gap-y-2 border-b border-stone-300 py-5 md:flex-row md:flex-wrap md:items-center md:justify-between">
+          <span className="flex min-w-0 items-center gap-3 font-semibold">
             <span
               aria-hidden="true"
               className="shrink-0 rounded-md bg-emerald-950 px-2 py-1 font-mono text-lime-200"
@@ -78,10 +79,13 @@ export default function HomePage() {
                   {profile.summary}
                 </p>
               )}
-              <nav aria-label="Explore portfolio" className="mt-7 flex flex-wrap items-center gap-x-5 gap-y-3 text-sm">
+              <nav
+                aria-label="Explore portfolio"
+                className="mt-7 flex flex-wrap items-center gap-x-4 gap-y-3 text-sm *:whitespace-nowrap md:gap-x-5"
+              >
                 <Link
                   to="/resume"
-                  className="whitespace-nowrap rounded-md bg-emerald-950 px-4 py-3 font-semibold text-white hover:bg-emerald-800"
+                  className="rounded-md bg-emerald-950 px-4 py-3 font-semibold text-white hover:bg-emerald-800"
                 >
                   Resume PDF ↗
                 </Link>

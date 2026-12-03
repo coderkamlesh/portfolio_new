@@ -1,53 +1,33 @@
-# Developer Portfolio & Auto-Generated ATS Resume (Firebase + React)
+# Developer Portfolio & ATS Resume
 
-An open-source, single-source-of-truth engineering portfolio built with **React + TypeScript + Vite + Tailwind CSS v4 + Firebase**. Update your profile, experience, projects, skills, and education once in the TOTP-protected Admin CMS—and both your public portfolio and ATS-compliant downloadable PDF resume stay automatically in sync.
+A portfolio, downloadable resume, and admin dashboard built with React, TypeScript, Vite, Tailwind CSS, and Firebase. Edit your content once in the dashboard: both the public site and the resume read from the same Firestore data. Content edits do not require a new deploy.
 
-## Features
+**Live example:** [kamleshkumar.me](https://kamleshkumar.me) · [Resume](https://kamleshkumar.me/resume)
 
-- **Public Portfolio (`/`)**
-  - Fast, mobile-first, flat editorial layout built with pure semantic HTML and Tailwind CSS (zero UI framework bloat).
-  - Sections ordered for software engineers: Hero → Experience → Selected Projects → Skills → About & Education → Contact.
-  - Parenthesis-safe skill grouping (e.g., `AWS (EC2, ECR, Lambda)` renders cleanly without breaking on inner commas).
-  - Proprietary project support (`Production system · Private codebase` footer when repo/live URLs are absent).
-  - One-click email copy button and Firestore-backed contact form.
-- **Auto-Generated ATS Resume (`/resume`)**
-  - Single-column, ATS-compliant layout designed to fit cleanly on 1 page (`0.62in` margins, `10.5pt` readable body text, strict 2-row Experience headers).
-  - **Direct Vector PDF Download (`Download PDF`)**: Lazy-loads `jsPDF` on click to export a selectable, text-searchable PDF with active clickable hyperlinks (`mailto:`, `tel:`, LinkedIn, GitHub, Portfolio, LeetCode)—never rasterized screenshots.
-  - **Role-Based Tailoring**: Append `?role=backend` or `?role=fullstack` (or any tag you configure) to prioritize matching skills, bullets, and projects without duplicating data.
-- **Protected Admin CMS (`/admin`)**
-  - Code-split with `React.lazy()` so admin code never loads for public visitors.
-  - Protected by **Firebase Email/Password + mandatory TOTP Authenticator 2FA** (`Google Authenticator`, `Authy`, `1Password`, etc.) and strict Admin UID verification.
-  - Manage Profile, Experience, Projects, Skills, Education (including optional 1-line resume note), and Contact Messages.
+**Start here:** [Understand the app](#how-it-works) · [Run your own copy](#run-your-own-copy) · [Deploy your site](#8-deploy-to-firebase-hosting)
 
----
+## How it works
 
-## Tech Stack
+| Route | What it does |
+| --- | --- |
+| `/` | Public portfolio with experience, selected projects, skills, education, and a Firestore-backed contact form. |
+| `/resume` | Single-column, ATS-friendly resume with a searchable PDF download. Add `?role=backend` (or any role tag you configure) to prioritize matching content. |
+| `/admin` | Dashboard for managing portfolio content and reading messages. Requires the configured Firebase user, a verified email, and an authenticator code (TOTP). |
 
-- **Frontend:** React 19, TypeScript, Vite, React Router, Tailwind CSS v4
-- **PDF Export:** `jsPDF` (vector text API, dynamically imported on click)
-- **Backend / Hosting:** Firebase Auth (TOTP MFA), Cloud Firestore (`firebase/firestore/lite`), Firebase Hosting
+The React app runs in the browser and is served as static files by Firebase Hosting. [The portfolio service](src/services/portfolioService.ts) reads and writes Firestore documents, and [the shared types](src/types/portfolio.ts) describe their shape. The admin route and the `jsPDF` exporter are loaded on demand. See the [Firestore data model](#firestore-data-model) for the collections.
 
----
+## Run your own copy
 
-## Prerequisites
-
-- **Node.js 20+** and `npm`
-- A **Google / Firebase** account
-- **Firebase CLI** (for deployment):
-  ```bash
-  npm install -g firebase-tools
-  ```
-
----
-
-## Step-by-Step Guide: Launch Your Own Portfolio
+You’ll need **Git**, **Node.js 24 with npm**, a **Firebase account**, and an **authenticator app**. Create your own Firebase project and admin user; a fresh project starts with an empty portfolio. The Firebase CLI is optional if you deploy with GitHub Actions.
 
 ### 1. Fork, Clone & Install
 
+Fork this repository on GitHub, then replace `YOUR_GITHUB_USERNAME` with the owner of your fork:
+
 ```bash
-git clone https://github.com/coderkamlesh/portfolio_new.git my-portfolio
+git clone https://github.com/YOUR_GITHUB_USERNAME/portfolio_new.git my-portfolio
 cd my-portfolio
-npm install
+npm ci
 ```
 
 ### 2. Create a Firebase Project
@@ -68,16 +48,16 @@ Public sign-ups are intentionally disabled in the UI. You pre-create a single ad
 
 1. Open **Build → Authentication → Get started**.
 2. Under **Sign-in method**, enable **Email/Password** (leave "Email link" disabled).
-3. Under **Authentication → Settings → Multi-factor authentication**, enable **TOTP** (requires Firebase Authentication with Identity Platform; Google's free tier includes 50,000 monthly active users).
+3. Upgrade to **Firebase Authentication with Identity Platform** and [enable TOTP MFA for the project](https://firebase.google.com/docs/auth/web/totp-mfa#enable_totp_mfa).
 4. Under **Authentication → Users**, click **Add user**, enter your admin email and a strong password, and create the account.
 5. Copy the generated **User UID** from the Users table.
 
 ### 5. Configure Local Environment Variables
 
-Create `.env.local` from the template (`.env.local` is gitignored and will never be committed):
+Copy [`.env.example`](.env.example) to `.env.local` in the repository root:
 
 ```bash
-cp .env.example .env.local
+cp .env.example .env.local  # Bash or PowerShell
 ```
 
 Fill in your Firebase values in `.env.local`:
@@ -90,20 +70,11 @@ VITE_FIREBASE_APP_ID=1:000000000000:web:0000000000000000000000
 VITE_ADMIN_UID=your-admin-user-uid
 ```
 
-> **Note:** For Vite client apps, `VITE_FIREBASE_*` values are public browser config—not backend secrets. Actual security is enforced server-side by **Firestore Security Rules + verified email + TOTP 2FA**.
+Use the registered Web App’s config for the first four values and the admin UID from Step 4 for the last one. Vite embeds these values in the browser build. Admin access is enforced by Firestore Security Rules using the authenticated UID, verified email, and TOTP sign-in.
 
 ### 6. Publish Firestore Security Rules
 
-1. Copy the security rules template:
-   ```bash
-   cp firestore.rules.example firestore.rules
-   ```
-2. Open `firestore.rules` and replace `REPLACE_WITH_YOUR_ADMIN_UID` with your actual **Admin User UID** from Step 4.
-3. Publish the rules using either method:
-   - **Firebase Console (fastest):** Go to **Firestore Database → Rules**, paste the contents of `firestore.rules`, and click **Publish**.
-   - **Firebase CLI:** Add `"firestore": { "rules": "firestore.rules" }` to `firebase.json` and run `firebase deploy --only firestore:rules`.
-
-*(Note: `firestore.rules` is gitignored so your personal Admin UID is never pushed to Git.)*
+In **Firebase Console → Firestore Database → Rules**, paste [`firestore.rules.example`](firestore.rules.example), replace `REPLACE_WITH_YOUR_ADMIN_UID` with the same UID from Step 4, and click **Publish** in your project. These rules let visitors read public content and submit messages while restricting content changes and message access to your admin.
 
 ### 7. Run Locally & Populate Your Portfolio
 
@@ -126,24 +97,36 @@ npm run dev
    - **Education:** Degree, Institution, Period (e.g. `2020 – 2024`), and optional 1-line resume note.
 4. Preview your portfolio at `http://localhost:5173/` and test your resume + PDF export at `http://localhost:5173/resume` (and tailored views like `/resume?role=backend`).
 
+**Replace the example branding before deploying:** Change the header domain in [`src/pages/HomePage.tsx`](src/pages/HomePage.tsx). Update the default page title, description, and favicon link in [`index.html`](index.html), and replace the example [`KK` favicon](public/favicon-kk.svg) with your own.
+
 ### 8. Deploy to Firebase Hosting
 
-1. Sign in to the Firebase CLI:
-   ```bash
-   firebase login
-   ```
-2. Link your Firebase project (`.firebaserc` is gitignored):
-   ```bash
-   cp .firebaserc.example .firebaserc
-   # Replace "your-firebase-project-id" with your Firebase Project ID
-   # Or run: firebase use --add
-   ```
-3. Build and deploy:
-   ```bash
-   npm run build
-   firebase deploy --only hosting
-   ```
-4. *(Optional)* Connect a custom domain under **Firebase Console → Hosting → Add custom domain**.
+Choose **GitHub Actions** for automatic deploys, or **Firebase CLI** to deploy from your machine. Both serve `dist/` using [`firebase.json`](firebase.json). Set up Firebase Hosting in your own project and publish the Firestore rules from Step 6 separately.
+
+#### Automatic deployment with GitHub Actions
+
+1. In [`.github/workflows/firebase-hosting.yml`](.github/workflows/firebase-hosting.yml), replace the example `projectId` with your Firebase project ID. The workflow watches `master`; change `on.push.branches` if you use `main` or another production branch.
+2. In **Google Cloud Console → IAM & Admin → Service accounts**, create a dedicated deploy account in your project. Give it **Firebase Hosting Admin** and **API Keys Viewer**, then create a JSON key for that account.
+3. In your fork’s **Settings → Secrets and variables → Actions → Secrets**, create the repository secret `FIREBASE_SERVICE_ACCOUNT` with the full JSON key. Keep the key out of Git.
+4. In the **Variables** tab, add the five entries from Step 5 as **repository variables**, plus `PUBLIC_SITE_URL` set to your site's HTTPS origin (for example, `https://your-project.web.app` or your custom domain). Set this in your fork to override the example site's domain.
+5. Enable workflows in the fork’s **Actions** tab if prompted, then push the updated workflow to your production branch. GitHub builds and deploys on pushes, and runs a scheduled refresh every six hours on the default branch. Check the **Actions** tab for the result.
+
+#### Manual deployment with the Firebase CLI
+
+Install the [Firebase CLI](https://firebase.google.com/docs/cli), then run these commands from the repository root. For crawlable output, add `PUBLIC_SITE_URL=https://your-project.web.app` to `.env.local` (or use your custom HTTPS domain). Replace `YOUR_FIREBASE_PROJECT_ID` with the project you configured in `.env.local`.
+
+```bash
+firebase login
+npm run build && firebase deploy --only hosting --project YOUR_FIREBASE_PROJECT_ID
+```
+
+For either deployment method, you can connect a custom domain under **Firebase Console → Hosting → Add custom domain**.
+
+### Make your site discoverable
+
+When `PUBLIC_SITE_URL` is set, the build reads your published Firestore content and generates a homepage that works without JavaScript, plus `/portfolio.txt`, `/robots.txt`, and `/sitemap.xml`. The browser still loads current data from Firestore; the generated files refresh on the next deploy. Publish your profile and Firestore rules before running a production build with this option.
+
+Share your homepage or `/portfolio.txt` with tools that read web pages as text. In [Google Search Console](https://search.google.com/search-console), verify your domain, submit `/sitemap.xml`, and inspect the homepage URL to request indexing.
 
 ---
 
@@ -165,7 +148,7 @@ npm run dev
 | Command | Description |
 | --- | --- |
 | `npm run dev` | Start Vite development server |
-| `npm run build` | Type-check (`tsc -b`) and build production bundle (`dist/`) |
+| `npm run build` | Type-check and build `dist/`; pre-render the public homepage when `PUBLIC_SITE_URL` is set |
 | `npm run lint` | Run `oxlint` across the codebase |
 | `npm run preview` | Preview the production build locally |
 
@@ -180,7 +163,7 @@ The repository `.gitignore` is pre-configured to prevent leaking local/personal 
 - `.firebase/` hosting cache
 - `firestore.rules` (use `firestore.rules.example` as template)
 
-Never hardcode your Admin UID, private keys, or personal `.env` files in source code.
+Keep service account JSON keys and personal `.env` files out of Git. The browser receives the configured admin UID at build time; the Firestore rules still require a matching authenticated user with verified email and TOTP.
 
 ---
 
