@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <rect width="64" height="64" rx="12" fill="#022c22" style="fill: oklch(26.2% 0.051 172.552)" />
+  <text
+    x="50%"
+    y="50%"
+    dominant-baseline="central"
+    text-anchor="middle"
+    fill="#d9f99d"
+    style="fill: oklch(93.8% 0.127 124.321)"
+    font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, Liberation Mono, Courier New, monospace"
+    font-size="32"
+    font-weight="600"
+  >KK</text>
+</svg>

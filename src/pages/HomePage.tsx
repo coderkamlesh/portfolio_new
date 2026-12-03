@@ -58,7 +58,7 @@ export default function HomePage() {
             >
               {initials}
             </span>
-            Engineering portfolio
+            kamleshkumar.me
           </span>
           {profile?.location && <span className={PORTFOLIO_STYLES.eyebrow}>{profile.location}</span>}
         </header>
